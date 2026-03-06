@@ -47,17 +47,13 @@ class TransactionController extends Controller
         DB::transaction(function () use ($validated) {
             $account = Account::findOrFail($validated['account_id']);
             
-            // Calculate new balance based on transaction type
-            if ($validated['type'] === 'disbursement') {
-                // For disbursement, this adds to what customer owes (shouldn't normally happen after account creation)
-                $newBalance = $account->balance + $validated['amount'];
-            } else {
-                // For payment, this reduces what customer owes
-                $newBalance = $account->balance - $validated['amount'];
-            }
+            // Calculate new balance
+            $newBalance = $validated['type'] === 'disbursement' 
+                ? $account->balance + $validated['amount'] 
+                : $account->balance - $validated['amount'];
 
             // Create the transaction
-            Transaction::create([
+            $transaction = Transaction::create([
                 'account_id' => $validated['account_id'],
                 'transaction_number' => $validated['transaction_number'],
                 'type' => $validated['type'],
@@ -70,16 +66,16 @@ class TransactionController extends Controller
                 'processed_by' => Auth::id(),
             ]);
 
-            // Update account balance
+            // Update account balance and status
             $account->balance = $newBalance;
-            
-            // Update account status if fully paid
-            if ($newBalance <= 0) {
-                $account->status = 'paid';
-            }
-            
+            if ($newBalance <= 0) $account->status = 'paid';
             $account->save();
+
+            // // Send email to customer
+            // Mail::to($account->customer->email)
+            //     ->queue(new TransactionReceiptMail($transaction));
         });
+
 
         return redirect()->route('transactions.index')
             ->with('success', 'Transaction created successfully.');

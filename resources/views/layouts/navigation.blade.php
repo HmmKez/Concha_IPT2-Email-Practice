@@ -27,6 +27,9 @@
                     <x-nav-link :href="route('soa.index')" :active="request()->routeIs('soa.*')">
                         {{ __('For SOA') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('reports.monthly')" :active="request()->routeIs('reports.*')">
+                        {{ __('Reports') }}
+                    </x-nav-link>
                 </div>
             </div>
 

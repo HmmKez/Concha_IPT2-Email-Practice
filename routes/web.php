@@ -6,6 +6,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\ManagementController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ReportController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -52,6 +53,12 @@ Route::middleware('auth')->group(function () {
     // SOA routes
     Route::get('/soa', [ManagementController::class, 'soaGeneration'])->name('soa.index');
     Route::get('/soa/generate-all', [ManagementController::class, 'generateAllSOAs'])->name('soa.generateAll');
+
+    // Report Routes
+    Route::get('/report/monthly', [ReportController::class, 'monthly'])->name('reports.monthly');
+
+    Route::get('/report/monthly/pdf', [ReportController::class, 'monthlyPdf'])
+    ->name('reports.monthly.pdf');
 });
 
 require __DIR__.'/auth.php';
